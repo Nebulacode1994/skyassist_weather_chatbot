@@ -1,0 +1,128 @@
+version: "3.1"
+
+stories:
+# ══════════════════════════════════════════════════════════════════════════
+# DIRECT QUERIES TESTING
+# ══════════════════════════════════════════════════════════════════════════
+- story: test direct weather query
+  steps:
+  - user: |
+      weather in Berlin
+    intent: ask_weather
+    entities:
+    - city: Berlin
+  - action: action_check_weather
+
+- story: test direct forecast query
+  steps:
+  - user: |
+      forecast for Munich
+    intent: ask_forecast
+    entities:
+    - city: Munich
+  - action: action_compute_forecast
+
+- story: test direct route query
+  steps:
+  - user: |
+      from Berlin to Munich
+    intent: inform_route
+    entities:
+    - city: Berlin
+      role: origin
+    - city: Munich
+      role: destination
+  - action: action_check_weather
+
+# ══════════════════════════════════════════════════════════════════════════
+# FORM TESTING - HAPPY PATH (User provides name)
+# ══════════════════════════════════════════════════════════════════════════
+- story: test form flow with name provided
+  steps:
+  - user: |
+      hello
+    intent: greet
+  - action: utter_greet_back
+  - action: travel_info_form
+  - active_loop: travel_info_form
+  - user: |
+      Mohamed
+    intent: inform_name
+  - action: travel_info_form
+  - user: |
+      Berlin
+    intent: inform
+  - action: travel_info_form
+  - user: |
+      Munich
+    intent: inform
+  - action: travel_info_form
+  - user: |
+      vacation
+    intent: inform_plan
+  - action: travel_info_form
+  - active_loop: null
+  - action: action_submit_travel_info_form
+
+# ══════════════════════════════════════════════════════════════════════════
+# FORM TESTING - SKIP PATH (User refuses name)
+# ══════════════════════════════════════════════════════════════════════════
+- story: test form flow with name skipped
+  steps:
+  - user: |
+      hello
+    intent: greet
+  - action: utter_greet_back
+  - action: travel_info_form
+  - active_loop: travel_info_form
+  - user: |
+      skip
+    intent: deny
+  - action: action_handle_name_refusal
+  - action: utter_name_skipped
+  - action: travel_info_form
+  - user: |
+      Berlin
+    intent: inform
+  - action: travel_info_form
+  - user: |
+      Munich
+    intent: inform
+  - action: travel_info_form
+  - user: |
+      business
+    intent: inform_plan
+  - action: travel_info_form
+  - active_loop: null
+  - action: action_submit_travel_info_form
+
+# ══════════════════════════════════════════════════════════════════════════
+# UTILITY & METADATA TESTING
+# ══════════════════════════════════════════════════════════════════════════
+- story: test bot challenge
+  steps:
+  - user: |
+      are you a bot?
+    intent: bot_challenge
+  - action: utter_bot_challenge
+
+- story: test bot name
+  steps:
+  - user: |
+      what's your name?
+    intent: bot_name
+  - action: utter_bot_name
+
+- story: test out of scope
+  steps:
+  - user: |
+      tell me a joke
+    intent: out_of_scope
+  - action: utter_out_of_scope
+
+- story: test goodbye
+  steps:
+  - user: |
+      bye
+    intent: goodbye
+  - action: utter_goodbye

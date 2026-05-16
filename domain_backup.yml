@@ -1,0 +1,173 @@
+# DOMAIN.YML - KEY UPDATES FOR YOUR SKYASSIST BOT
+# Copy these sections into your existing domain.yml
+
+# ══════════════════════════════════════════════════════════════════════════
+# INTENTS - CLEANED LIST (removed: confirm_weather_check, refuse_to_share)
+# ══════════════════════════════════════════════════════════════════════════
+intents:
+  - greet
+  - inform_name
+  - affirm           # CONSOLIDATED (was: affirm + confirm_weather_check)
+  - deny             # CONSOLIDATED (now includes all refusals)
+  - inform_route
+  - inform_plan
+  - ask_weather
+  - ask_forecast
+  - inform
+  - bot_challenge
+  - bot_name
+  - goodbye
+  - out_of_scope
+  - nlu_fallback
+
+# ══════════════════════════════════════════════════════════════════════════
+# ENTITIES - WITH ROLES
+# ══════════════════════════════════════════════════════════════════════════
+entities:
+  - city
+  
+# Entity roles for origin/destination distinction
+roles:
+  city:
+    - origin        # Starting location
+    - destination   # Ending location
+
+# ══════════════════════════════════════════════════════════════════════════
+# SLOTS - WITH PROPER MAPPINGS
+# ══════════════════════════════════════════════════════════════════════════
+slots:
+  user_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: travel_info_form
+            requested_slot: user_name
+          - intent: inform_name
+
+  name_provided:
+    type: bool
+    initial_value: false
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  city:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: city
+
+  origin_city:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: city
+        role: origin
+      - type: from_text
+        conditions:
+          - active_loop: travel_info_form
+            requested_slot: origin_city
+
+  destination_city:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: city
+        role: destination
+      - type: from_text
+        conditions:
+          - active_loop: travel_info_form
+            requested_slot: destination_city
+
+  plan_mentioned:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  awaiting_name:
+    type: bool
+    initial_value: true
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  requested_slot:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+# ══════════════════════════════════════════════════════════════════════════
+# FORMS
+# ══════════════════════════════════════════════════════════════════════════
+forms:
+  travel_info_form:
+    required_slots:
+      - user_name
+      - origin_city
+      - destination_city
+      - plan_mentioned
+
+# ══════════════════════════════════════════════════════════════════════════
+# RESPONSES - UPDATED
+# ══════════════════════════════════════════════════════════════════════════
+responses:
+  utter_greet_back:
+    - text: "Great to meet you! Let me help you plan your journey with weather insights. 🎯"
+
+  utter_ask_user_name:
+    - text: "I'd love to know your name! But feel free to say 'skip' if you'd rather not tell me. 😊"
+
+  utter_name_skipped:
+    - text: "No worries, Chief! Let's continue. 👍"
+
+  utter_ask_origin_city:
+    - text: "Where are you starting your journey from? 📍"
+
+  utter_ask_destination_city:
+    - text: "And where are you heading to? 🎯"
+
+  utter_ask_plan_mentioned:
+    - text: "What brings you there? (e.g., vacation, business, visiting family) 🤔"
+
+  utter_default:
+    - text: "I didn't quite catch that, Chief! Try: 'weather in Berlin', '3-day forecast for Munich', or 'I'm in Neukölln heading to Mitte'. 💬"
+
+  utter_goodbye:
+    - text: "Safe travels! ✈️ Come back anytime you need weather insights!"
+
+  utter_bot_name:
+    - text: "I'm SkyAssist, your weather travel companion! ☁️"
+
+  utter_bot_challenge:
+    - text: "Yes, I'm a bot powered by AI! But I'm here to help you with real-time weather info! 🤖"
+
+  utter_out_of_scope:
+    - text: "I'm specialized in weather and travel planning! Ask me about weather forecasts or your travel route. 🌤️"
+
+# ══════════════════════════════════════════════════════════════════════════
+# ACTIONS
+# ══════════════════════════════════════════════════════════════════════════
+actions:
+  - action_session_start
+  - action_greet_first
+  - validate_travel_info_form
+  - action_handle_name_refusal
+  - action_submit_travel_info_form
+  - action_check_weather
+  - action_compute_forecast
+  - action_out_of_scope
+  - action_11m_fallback
+
+# ══════════════════════════════════════════════════════════════════════════
+# SESSION CONFIG
+# ══════════════════════════════════════════════════════════════════════════
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

@@ -1,0 +1,72 @@
+recipe: default.v1
+language: en
+
+pipeline:
+  # ── Spacy NLP backbone ──────────────────────────────────────────────────────
+- name: SpacyNLP
+  model: "en_core_web_md"     # python -m spacy download en_core_web_md
+  case_sensitive: false
+
+- name: SpacyTokenizer
+
+- name: SpacyFeaturizer
+  pooling: mean
+
+  # ── Regex patterns (e.g. city names) ───────────────────────────────────────
+- name: RegexFeaturizer
+
+  # ── Lexical features ────────────────────────────────────────────────────────
+- name: LexicalSyntacticFeaturizer
+
+  # ── Bag-of-words (word level) ───────────────────────────────────────────────
+- name: CountVectorsFeaturizer
+
+  # ── FIX 2: char_wb n-grams — handles typos & misspellings at model level ───
+- name: CountVectorsFeaturizer
+  analyzer: char_wb
+  min_ngram: 1
+  max_ngram: 4
+
+  # ── DIET: intent classification only (entities come from Spacy) ─────────────
+- name: DIETClassifier
+  epochs: 100
+  constrain_similarities: true
+  model_confidence: softmax
+  entity_recognition: false     # Spacy handles GPE/LOC, DIET doesn't double-count
+
+  # ── Entity extraction ────────────────────────────────────────────────────────
+- name: SpacyEntityExtractor
+  dimensions: ["GPE", "LOC"]
+
+- name: EntitySynonymMapper
+
+  # ── FAQ/chitchat response selection ─────────────────────────────────────────
+- name: ResponseSelector
+  epochs: 100
+  constrain_similarities: true
+
+  # ── FIX 3: Low threshold → most off-topic/hostile input reaches Gemini ──────
+- name: FallbackClassifier
+  threshold: 0.30             # was 0.60 — reduced so Gemini handles more edge cases
+  ambiguity_threshold: 0.10
+
+policies:
+- name: MemoizationPolicy
+
+  # ── FIX 1 + FIX 3: Name must match action registered in domain.yml ──────────
+  # actions.py exports "action_llm_fallback" — config was wrongly pointing
+  # to "action_fallback_gemini" which doesn't exist, causing dead responses
+- name: RulePolicy
+  core_fallback_threshold: 0.30
+  core_fallback_action_name: "action_llm_fallback"
+  enable_fallback_prediction: true
+
+- name: UnexpecTEDIntentPolicy
+  max_history: 5
+  epochs: 100
+
+- name: TEDPolicy
+  max_history: 5
+  epochs: 100
+  constrain_similarities: true
+assistant_id: 20260513-212103-weathered-universe

@@ -1,0 +1,44 @@
+version: "3.1"
+
+rules:
+# ══════════════════════════════════════════════════════════════════════════
+# GREETING & FORM INITIALIZATION (Rule takes total control)
+# ══════════════════════════════════════════════════════════════════════════
+- rule: Respond to greeting and start form
+  steps:
+    - intent: greet
+    - action: utter_greet_back
+    - action: travel_info_form
+    - active_loop: travel_info_form
+
+# ══════════════════════════════════════════════════════════════════════════
+# NAME HANDLING WITHIN ACTIVE FORM
+# ══════════════════════════════════════════════════════════════════════════
+
+# ══════════════════════════════════════════════════════════════════════════
+# UTILITY RESPONSES & FALLBACKS
+# ══════════════════════════════════════════════════════════════════════════
+- rule: Respond to bot challenge
+  steps:
+    - intent: bot_challenge
+    - action: utter_bot_challenge
+
+- rule: Respond to bot name query
+  steps:
+    - intent: bot_name
+    - action: utter_bot_name
+
+- rule: Say goodbye
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+- rule: Handle out of scope
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+
+- rule: Handle NLU fallback
+  steps:
+    - intent: nlu_fallback
+    - action: action_llm_fallback

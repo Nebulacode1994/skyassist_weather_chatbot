@@ -1,0 +1,478 @@
+version: "3.1"
+
+# ── FIX 2: Comprehensive greet intent ──────────────────────────────────────
+# Covers English typos, German greetings (hallo, moin, servus, guten tag),
+# Arabic, French, casual/slang, and test phrases.
+# The bot must NEVER say "I don't know" to any of these.
+
+nlu:
+- intent: greet
+  examples: |
+    - hey
+    - hello
+    - hi
+    - hallo
+    - moin
+    - moin moin
+    - servus
+    - tach
+    - guten tag
+    - guten morgen
+    - guten abend
+    - grüß gott
+    - good morning
+    - good afternoon
+    - good evening
+    - good day
+    - good night
+    - howdy
+    - what's up
+    - wassup
+    - sup
+    - yo
+    - hey there
+    - hi there
+    - hello there
+    - halo
+    - hallo skyassist
+    - hi skyassist
+    - hello skyassist
+    - start
+    - begin
+    - wake up
+    - are you there
+    - anyone there
+    - is this working
+    - test
+    - testing
+    - hello hello
+    - hey hey
+    - heya
+    - heyo
+    - hiya
+    - hii
+    - hiii
+    - hihi
+    - helo
+    - hellow
+    - ehllo
+    - ehhlo
+    - ehlo
+    - hllo
+    - helloo
+    - hellp
+    - heloo
+    - hei
+    - hellloo
+    - helllooo
+    - hellooo
+    - helllo
+    - helo there
+    - hellow there
+    - ehllo there
+    - heello
+    - hlelo
+    - hell0
+    - h3llo
+    - helo!
+    - hello!
+    - hi!
+    - hey!
+    - morning
+    - evening
+    - afternoon
+    - greetings
+    - greetings skyassist
+    - hola
+    - salam
+    - marhaba
+    - ahlan
+    - bonjour
+    - salut
+    - good to see you
+    - nice to meet you
+    - hey skyassist
+    - hi there skyassist
+    - halli hallo
+    - tag
+    - n'abend
+    - nabend
+    - hallooo
+    - halloooo
+
+- intent: inform_name
+  examples: |
+    - Mohamed
+    - my name is Mohamed
+    - I am John
+    - call me Sarah
+    - it's Ahmed
+    - I'm Ali
+    - name is Emma
+    - Alex
+    - David
+    - Maria
+    - James
+    - Lena
+    - Omar
+    - Fatima
+    - Mansour
+    - my name is Alex
+    - I'm called Sarah
+    - you can call me John
+    - my name is mansour
+    - I am not telling my name
+    - I'm not telling you my name
+    - not telling you
+    - none of your business
+    - I won't tell you my name
+    - I prefer to stay anonymous
+    - keep it secret
+    - I don't want to share my name
+    - no name
+    - just call me anonymous
+    - lets just start
+    - lets start
+    - just start
+    - skip
+    - no need to call me anything
+    - skip the name
+    - just skip it
+    - no name needed
+    - move on
+    - I'd rather not say
+    - not sharing my name
+    - that's private
+    - no I won't tell
+
+- intent: inform_route
+  examples: |
+    - I'm in [Neukölln](city) and heading to [Schöneberg](city)
+    - I'm in [Berlin](city) going to [Munich](city)
+    - from [Hamburg](city) to [Frankfurt](city)
+    - I live in [Neukölln](city) and am heading to [Munich](city)
+    - from [Cologne](city) heading to [Dusseldorf](city)
+    - I'm at [Mitte](city) going to [Prenzlauer Berg](city)
+    - commuting from [Kreuzberg](city) to [Charlottenburg](city)
+    - I start from [Spandau](city) and go to [Mitte](city)
+    - going from [Wedding](city) to [Tempelhof](city)
+    - I'm at [Moabit](city) heading to [Friedrichshain](city)
+    - from [Steglitz](city) to [Reinickendorf](city)
+    - I live in [neukoln](city) heading to [schoneberg](city)
+    - am in [Frankfurter Allee](city) heading to [Schöneberg](city)
+    - I'm currently in [Frankfurter Allee](city) and heading to [York Strasse](city)
+    - am currently in frankfurter allee and am going to gesundbrunnen tell me what is the weather status
+    - am in frankfurterallee heading to gesundbrunnen tell me the weather
+    - am in frankfurter allee and am going to gesundbrunnen
+    - currently in neukoln heading to mitte what is it like
+    - from Alexanderplatz to Potsdamer Platz
+    - commuting from [Altona](city) to [Hamburg Mitte](city)
+    - I'm in [Maxvorstadt](city) heading to [Schwabing](city)
+    - in [neukolln](city) going to [kreuzberg](city)
+    - from [mitte](city) to [tempelhof](city)
+    - I am in [Neukölln](city) going to [Mitte](city)
+    - going from [Kreuzberg](city) to [Charlottenburg](city)
+
+- intent: inform_plan
+  examples: |
+    - I'm travelling to [Munich](city) tomorrow
+    - I'm going to [Berlin](city) next week
+    - heading to [Hamburg](city) this weekend
+    - I have a trip to [Frankfurt](city)
+    - flying to [Stuttgart](city) tomorrow
+    - I'm visiting [Cologne](city)
+    - going to [Leipzig](city) next week
+    - travelling to [Munich](city) tomorrow
+    - I'll be in [Dusseldorf](city) tomorrow
+    - I'm off to [Dresden](city)
+    - road trip to [Nuremberg](city)
+    - I have a train to [Hanover](city)
+    - visiting [Bremen](city) this week
+    - I'm heading to [Aachen](city) tomorrow
+    - trip to [Freiburg](city) next week
+    - going to [Bavaria](city)
+    - travelling to [Saxony](city)
+    - going to [North Rhine-Westphalia](city) next week
+    - I have plans in [Frankfurt](city)
+    - I'm travelling
+    - I have a trip planned
+    - yes I have plans
+    - going somewhere tomorrow
+    - ya am going to [Munich](city) for a party
+    - am heading to [Berlin](city)
+    - i want to go to [Munich](city)
+    - i want to visit [Hamburg](city)
+
+- intent: confirm_weather_check
+  examples: |
+    - yes
+    - yes please
+    - sure
+    - go ahead
+    - yes check it
+    - please do
+    - absolutely
+    - of course
+    - definitely
+    - yeah
+    - yep
+    - yes I want to know
+    - check it please
+    - that would be great
+    - yes show me
+    - do it
+    - go for it
+    - check it
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you
+    - later
+    - thanks bye
+    - done for now
+    - that's all thanks
+    - ciao
+    - tschuss
+    - tschüss
+    - auf wiedersehen
+    - see ya
+    - take care
+    - good night
+    - gute nacht
+    - danke tschüss
+    - bye bye
+
+- intent: bot_challenge
+  examples: |
+    - are you a bot?
+    - am I talking to a robot?
+    - are you human?
+    - are you an AI?
+    - is this a chatbot?
+    - are you real?
+    - are you a machine?
+    - who made you
+    - what are you
+    - are you gpt
+    - are you chatgpt
+    - are you gemini
+    - are you claude
+
+- intent: bot_name
+  examples: |
+    - what is your name
+    - who are you
+    - what do I call you
+    - tell me your name
+    - what's your name
+    - introduce yourself
+    - what should I call you
+
+- intent: ask_weather
+  examples: |
+    - weather in [Neukölln](city)
+    - weather in [neukolln](city)
+    - weather in [Kreuzberg](city)
+    - weather in [Mitte](city)
+    - weather in [Schöneberg](city)
+    - what's the weather in [Frankfurt](city)
+    - what is the weather like
+    - how is the weather
+    - weather today
+    - what is the weather in [Berlin](city)
+    - how is the weather in [Hamburg](city)
+    - is it raining in [Berlin](city)
+    - weather in [Munich](city)
+    - weather in [Germany](city)
+    - weather in [Cologne](city)
+    - what's the weather like in [Frankfurt](city)
+    - tell me the weather for [Stuttgart](city)
+    - is it cold in [Dresden](city)
+    - what is the temperature in [Leipzig](city)
+    - check weather for [Nuremberg](city)
+    - weather [Hamburg](city)
+    - weather [Munich](city)
+    - weather [Bavaria](city)
+    - weather in [Bavaria](city)
+    - what about [Bavaria](city)
+    - what about [Hanover](city)
+    - how about [Dusseldorf](city)
+    - weather [Neukölln](city)
+    - weather [Schöneberg](city)
+    - weather [Mitte](city)
+    - weather [Kreuzberg](city)
+    - weather [Charlottenburg](city)
+    - weather [Saxony](city)
+    - weather [Thuringia](city)
+    - current weather in [Aachen](city)
+    - how about [Freiburg](city)
+    - what will the weather be in [neukoln](city)
+    - check it for [neukoln](city)
+    - check the weather for [Frankfurter Allee](city)
+    - weather in [Frankfurter Allee](city)
+    - weather at [Alexanderplatz](city)
+    - conditions in [Kreuzberg](city)
+    - whats it like in [Berlin](city)
+    - how is it in [Munich](city)
+    - weather in [munchen](city)
+    - weather in [köln](city)
+    - weather in [münchen](city)
+    - weather in [neukoeln](city)
+    - weather in [hannover](city)
+    - weather in [nurnberg](city)
+    - weather in [frankfort](city)
+    - weather in [stutgart](city)
+
+- intent: ask_forecast
+  examples: |
+    - what is the weather in [Berlin](city) tomorrow
+    - weather in [Hamburg](city) tomorrow
+    - how is the weather in [Munich](city) tomorrow
+    - weather tomorrow in [Cologne](city)
+    - tomorrow weather in [Frankfurt](city)
+    - weather in [Germany](city) this week
+    - 3 day forecast for [Berlin](city)
+    - 3-day forecast for [Munich](city)
+    - 5 day forecast for [Hamburg](city)
+    - 5-day forecast for [Stuttgart](city)
+    - 3 days forecast in [Dresden](city)
+    - next 4 days in [Leipzig](city)
+    - next 3 days in [Dusseldorf](city)
+    - next 2 days in [Berlin](city)
+    - next 5 days in [Hamburg](city)
+    - forecast for [Munich](city)
+    - weekly forecast for [Cologne](city)
+    - weather next week in [Frankfurt](city)
+    - weather in [Bavaria](city) tomorrow
+    - weekend weather in [Berlin](city)
+    - what about [Hamburg](city) tomorrow
+    - how about [Munich](city) this week
+    - weather on may 15 in [Berlin](city)
+    - weather in [Berlin](city) after tomorrow
+    - after tomorrow in [Munich](city)
+    - next 2 days
+    - next 3 days
+    - next 4 days
+    - next 5 days
+    - tomorrow
+    - after tomorrow
+    - this week
+    - 3 days
+    - 5 days
+
+- intent: inform
+  examples: |
+    - [Berlin](city)
+    - [Hamburg](city)
+    - [Munich](city)
+    - [Cologne](city)
+    - [Frankfurt](city)
+    - [Stuttgart](city)
+    - [Germany](city)
+    - [Bavaria](city)
+    - [Saxony](city)
+    - [Hanover](city)
+    - [Dresden](city)
+    - [Leipzig](city)
+    - [Dusseldorf](city)
+    - [Dortmund](city)
+    - [Essen](city)
+    - [Bremen](city)
+    - [Nuremberg](city)
+    - [Aachen](city)
+    - [Freiburg](city)
+    - [Heidelberg](city)
+    - [Neukölln](city)
+    - [Schöneberg](city)
+    - [Mitte](city)
+    - [Kreuzberg](city)
+    - [Charlottenburg](city)
+    - [Prenzlauer Berg](city)
+    - [Friedrichshain](city)
+    - [Tempelhof](city)
+    - [Wedding](city)
+    - [Moabit](city)
+    - [Spandau](city)
+    - [Steglitz](city)
+    - [Pankow](city)
+    - [Frankfurter Allee](city)
+    - [Alexanderplatz](city)
+    - [Potsdamer Platz](city)
+    - [neukoln](city)
+    - [schoneberg](city)
+    - [munchen](city)
+    - [koln](city)
+    - what about [Germany](city)
+    - in [Munich](city)
+    - I am in [Berlin](city)
+    - I'm in [Neukölln](city)
+    - am in [Munich](city)
+    - am in [Hamburg](city)
+    - I am at [Mitte](city)
+    - I'm at [Kreuzberg](city)
+    - currently in [Frankfurt](city)
+    - I'm currently in [Cologne](city)
+    - I am currently in [Dresden](city)
+    - at [Schöneberg](city)
+    - I'm here in [Leipzig](city)
+    - right now in [Dusseldorf](city)
+    - I am right now in [Stuttgart](city)
+    - am currently in [Bremen](city)
+    - I'm currently at [Nuremberg](city)
+    - cool
+    - ok cool
+    - sounds good
+    - alright
+    - got it
+    - sure thing
+    - noted
+    - ok go ahead
+    - yes do it
+
+- intent: out_of_scope
+  examples: |
+    - who won the world cup?
+    - tell me a joke
+    - what is my name
+    - who am I
+    - what is your job
+    - help me with something else
+    - calculate this for me
+    - translate this
+    - what is 2 plus 2
+    - tell me a story
+    - who is messi
+    - what is the news today
+    - what is the time
+    - what day is it
+    - dude what are you saying
+    - why are you so boring
+    - you are useless
+    - you're stupid
+    - you suck
+    - this is terrible
+    - tell me a joke please
+    - what is love
+    - meaning of life
+    - you are trash
+    - worst bot ever
+    - i hate you
+
+- intent: deny
+  examples: |
+    - no
+    - no thanks
+    - nope
+    - not now
+    - no plans
+    - just browsing
+    - no I don't have plans
+    - not really
+    - no trip
+    - just checking
+    - skip it
+    - never mind
+    - nah
+    - not interested

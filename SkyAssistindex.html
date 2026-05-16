@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkyAssist — Weather Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky-top: #0a1628;
+    --sky-mid: #0d2f5e;
+    --sky-low: #1a5276;
+    --horizon: #2e86c1;
+    --cloud: rgba(255,255,255,0.12);
+    --cloud-border: rgba(255,255,255,0.2);
+    --bot-bubble: rgba(255,255,255,0.13);
+    --user-bubble: rgba(46,134,193,0.55);
+    --text-main: #e8f4fd;
+    --text-muted: rgba(232,244,253,0.6);
+    --accent: #5dade2;
+    --accent-bright: #85c1e9;
+    --sun: #f9e04b;
+    --input-bg: rgba(255,255,255,0.08);
+    --input-border: rgba(255,255,255,0.2);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sky-top);
+    overflow: hidden;
+  }
+
+  /* ── Animated sky background ── */
+  .sky {
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg,
+      #020c1b 0%,
+      #0a1f3d 25%,
+      #0d3460 50%,
+      #1a5276 75%,
+      #2471a3 100%
+    );
+    z-index: 0;
+  }
+
+  /* Stars */
+  .stars {
+    position: fixed; inset: 0; z-index: 1;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 8%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 20%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 5%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 12%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 18%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 7%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 35%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 25%, rgba(255,255,255,0.4) 0%, transparent 100%);
+  }
+
+  /* Floating clouds */
+  .clouds { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50px;
+    filter: blur(8px);
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud-1 { width: 300px; height: 60px; top: 12%; left: -320px; animation-duration: 55s; opacity: 0.7; }
+  .cloud-1::before { width: 120px; height: 80px; top: -35px; left: 50px; }
+  .cloud-1::after  { width: 90px; height: 60px; top: -20px; left: 140px; }
+
+  .cloud-2 { width: 200px; height: 45px; top: 25%; left: -220px; animation-duration: 75s; animation-delay: -20s; opacity: 0.4; }
+  .cloud-2::before { width: 80px; height: 55px; top: -25px; left: 30px; }
+  .cloud-2::after  { width: 60px; height: 40px; top: -15px; left: 95px; }
+
+  .cloud-3 { width: 350px; height: 70px; top: 6%; left: -370px; animation-duration: 90s; animation-delay: -40s; opacity: 0.5; }
+  .cloud-3::before { width: 140px; height: 90px; top: -40px; left: 70px; }
+  .cloud-3::after  { width: 100px; height: 65px; top: -25px; left: 180px; }
+
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 400px)); } }
+
+  /* ── Layout ── */
+  .app {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    height: 100vh;
+    padding: 24px 16px 16px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .logo {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #f9e04b, #f39c12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(249,224,75,0.4), 0 0 40px rgba(249,224,75,0.15);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(249,224,75,0.4), 0 0 40px rgba(249,224,75,0.15); }
+    50% { box-shadow: 0 0 30px rgba(249,224,75,0.7), 0 0 60px rgba(249,224,75,0.3); }
+  }
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--text-main);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  .header-text p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 8px rgba(46,204,113,0.8);
+    animation: blink 2s ease-in-out infinite;
+    margin-left: auto;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Chat window ── */
+  .chat-window {
+    width: 100%; max-width: 680px; flex: 1;
+    background: rgba(10, 22, 40, 0.55);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    scroll-behavior: smooth;
+    animation: fadeUp 0.8s ease both 0.2s;
+  }
+  .chat-window::-webkit-scrollbar { width: 4px; }
+  .chat-window::-webkit-scrollbar-track { background: transparent; }
+  .chat-window::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+  /* ── Messages ── */
+  .msg {
+    display: flex; gap: 10px; align-items: flex-end;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .avatar.bot { background: linear-gradient(135deg, #1a5276, #2e86c1); }
+  .avatar.user-av { background: linear-gradient(135deg, #1abc9c, #16a085); }
+
+  .bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.bot .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--cloud-border);
+    color: var(--text-main);
+    border-bottom-left-radius: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .msg.user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid rgba(93,173,226,0.3);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Typing indicator */
+  .typing-bubble {
+    display: flex; align-items: center; gap: 5px;
+    padding: 12px 16px;
+    background: var(--bot-bubble);
+    border: 1px solid var(--cloud-border);
+    border-radius: 18px; border-bottom-left-radius: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .typing-bubble span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-bright);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* ── Input area ── */
+  .input-area {
+    width: 100%; max-width: 680px;
+    margin-top: 14px;
+    display: flex; gap: 10px;
+    animation: fadeUp 0.8s ease both 0.4s;
+  }
+  .input-wrap {
+    flex: 1; position: relative;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 50px;
+    color: var(--text-main);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]::placeholder { color: var(--text-muted); }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(93,173,226,0.15);
+  }
+  .send-btn {
+    width: 50px; height: 50px;
+    background: linear-gradient(135deg, #2e86c1, #1a5276);
+    border: none; border-radius: 50%;
+    color: white; font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 15px rgba(46,134,193,0.4);
+    flex-shrink: 0;
+  }
+  .send-btn:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(46,134,193,0.6); }
+  .send-btn:active { transform: scale(0.95); }
+
+  /* Quick suggestions */
+  .suggestions {
+    width: 100%; max-width: 680px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 10px;
+    animation: fadeUp 0.8s ease both 0.5s;
+  }
+  .chip {
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip:hover {
+    background: rgba(93,173,226,0.2);
+    border-color: var(--accent);
+    color: var(--accent-bright);
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes popIn    { from{opacity:0;transform:scale(0.85)}       to{opacity:1;transform:scale(1)} }
+
+  /* ── Weather card styling inside bubbles ── */
+  .weather-line { display: flex; align-items: center; gap: 6px; }
+  .weather-stats { 
+    margin-top: 8px; 
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    font-size: 0.82rem;
+    color: var(--accent-bright);
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="stars"></div>
+<div class="clouds">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">☀️</div>
+    <div class="header-text">
+      <h1>SkyAssist</h1>
+      <p>Live Weather Intelligence</p>
+    </div>
+    <div class="status-dot" title="Online"></div>
+  </div>
+
+  <div class="chat-window" id="chatWindow"></div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <input type="text" id="userInput" placeholder="Say hi, share your name, or ask for a city or route…" autocomplete="off"/>
+    </div>
+    <button class="send-btn" id="sendBtn" title="Send">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+
+  <div class="suggestions" id="suggestions">
+    <div class="chip" onclick="sendChip(this)">🌍 Weather in Berlin</div>
+    <div class="chip" onclick="sendChip(this)">🌡️ Weather in Dubai</div>
+    <div class="chip" onclick="sendChip(this)">❄️ Weather in UK</div>
+    <div class="chip" onclick="sendChip(this)">☀️ Weather in Egypt</div>
+    <div class="chip" onclick="sendChip(this)">🌧️ Weather in Tokyo</div>
+  </div>
+</div>
+
+<script>
+  const RASA_URL = "http://localhost:5005/webhooks/rest/webhook";
+  const SENDER_ID = "web-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  const chatWindow = document.getElementById("chatWindow");
+  const userInput  = document.getElementById("userInput");
+  const sendBtn    = document.getElementById("sendBtn");
+
+  function scrollToBottom() {
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function addMessage(text, sender) {
+    const msg = document.createElement("div");
+    msg.className = `msg ${sender}`;
+
+    const avatar = document.createElement("div");
+    avatar.className = `avatar ${sender === "bot" ? "bot" : "user-av"}`;
+    avatar.textContent = sender === "bot" ? "🌤" : "🧑";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    chatWindow.appendChild(msg);
+    scrollToBottom();
+  }
+
+  function showTyping() {
+    const msg = document.createElement("div");
+    msg.className = "msg bot";
+    msg.id = "typing";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar bot";
+    avatar.textContent = "🌤";
+
+    const bubble = document.createElement("div");
+    bubble.className = "typing-bubble";
+    bubble.innerHTML = "<span></span><span></span><span></span>";
+
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    chatWindow.appendChild(msg);
+    scrollToBottom();
+  }
+
+  function removeTyping() {
+    const t = document.getElementById("typing");
+    if (t) t.remove();
+  }
+
+  async function sendMessage(text) {
+    if (!text.trim()) return;
+
+    addMessage(text, "user");
+    userInput.value = "";
+    sendBtn.disabled = true;
+
+    // Hide chips after first use
+    document.getElementById("suggestions").style.display = "none";
+
+    showTyping();
+
+    try {
+      const res = await fetch(RASA_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: SENDER_ID, message: text })
+      });
+
+      const data = await res.json();
+      removeTyping();
+
+      if (data && data.length > 0) {
+        data.forEach(msg => {
+          if (msg.text) addMessage(msg.text, "bot");
+        });
+      } else {
+        addMessage("I didn't get a response. Make sure the Rasa server is running!", "bot");
+      }
+
+    } catch (err) {
+      removeTyping();
+      addMessage("⚠️ Can't connect to Rasa. Make sure you've run:\n• rasa run --enable-api --cors \"*\"\n• rasa run actions", "bot");
+    }
+
+    sendBtn.disabled = false;
+    userInput.focus();
+  }
+
+  function sendChip(el) {
+    // Strip emoji prefix like "🌍 "
+    const text = el.textContent.replace(/^[\p{Emoji}\s]+/u, "").trim();
+    sendMessage(text);
+  }
+
+  sendBtn.addEventListener("click", () => sendMessage(userInput.value));
+  userInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) sendMessage(userInput.value);
+  });
+
+  userInput.focus();
+</script>
+</body>
+</html>

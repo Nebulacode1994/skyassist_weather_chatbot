@@ -1,0 +1,6 @@
+.env
+local_secrets.py
+__pycache__/
+*.pyc
+.rasa/
+models/
