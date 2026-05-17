@@ -1,6 +1,23 @@
+# Secrets & local config
 .env
 local_secrets.py
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Rasa artefacts
 .rasa/
 models/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride

@@ -400,6 +400,14 @@ nlu:
     - weather in [nurnberg](city)
     - weather in [frankfort](city)
     - weather in [stutgart](city)
+    - what about in 3 hours
+    - in 2 hours
+    - weather in 1 hour
+    - how will it be in 4 hours
+    - [bavaria](city)
+    - [Bavaria](city)
+    - weather in [Bavaria](city)
+    - [Munich](city)
 
 # ══════════════════════════════════════════════════════════════════════════
 # FORECAST QUERIES
@@ -440,6 +448,13 @@ nlu:
     - this week
     - 3 days
     - 5 days
+    - will it rain tomorrow
+    - is it going to rain tomorrow
+    - rain forecast tomorrow
+    - weather tomorrow
+    - what is the weather going to be like in [Munich](city) two weeks from now
+    - [Berlin](city) next week
+    - forecast for [Hamburg](city) in 5 days
 
 # ══════════════════════════════════════════════════════════════════════════
 # GENERAL INFORM - CLEANED (only cities and locations, NO affirmations)
@@ -591,6 +606,31 @@ nlu:
     - you are trash
     - worst bot ever
     - i hate you
+    - banana pancake
+    - blue sky
+    - chicken nuggets
+    - random text input
+    - totally unrelated phrase
+# ══════════════════════════════════════════════════════════════════════════
+# RESTART
+# ══════════════════════════════════════════════════════════════════════════
+- intent: restart
+  examples: |
+    - restart
+    - reset
+    - clear
+    - start over
+    - start again
+    - new conversation
+    - begin again
+    - fresh start
+    - reset chat
+    - clear chat
+    - wipe everything
+    - let's start over
+    - can we start over
+    - can you reset
+    - please restart
 
 # ══════════════════════════════════════════════════════════════════════════
 # NLU FALLBACK

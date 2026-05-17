@@ -18,12 +18,15 @@ intents:
   - goodbye
   - out_of_scope
   - nlu_fallback
+  - restart
 
 # ══════════════════════════════════════════════════════════════════════════
 # ENTITIES - WITH ROLES
 # ══════════════════════════════════════════════════════════════════════════
 entities:
   - city
+  - latitude
+  - longitude
 
 roles:
   city:
@@ -36,22 +39,6 @@ roles:
 slots:
   user_name:
     type: text
-    influence_conversation: false
-    mappings:
-      - type: from_intent
-        value: "Skipped"
-        intent: deny
-        conditions:
-          - active_loop: travel_info_form
-            requested_slot: user_name
-      - type: from_text
-        conditions:
-          - active_loop: travel_info_form
-            requested_slot: user_name
-
-  name_provided:
-    type: bool
-    initial_value: false
     influence_conversation: false
     mappings:
       - type: custom
@@ -70,10 +57,7 @@ slots:
       - type: from_entity
         entity: city
         role: origin
-      - type: from_text
-        conditions:
-          - active_loop: travel_info_form
-            requested_slot: origin_city
+      - type: custom
 
   destination_city:
     type: text
@@ -82,28 +66,6 @@ slots:
       - type: from_entity
         entity: city
         role: destination
-      - type: from_text
-        conditions:
-          - active_loop: travel_info_form
-            requested_slot: destination_city
-
-  plan_mentioned:
-    type: text
-    influence_conversation: false
-    mappings:
-      - type: custom
-
-  awaiting_name:
-    type: bool
-    initial_value: true
-    influence_conversation: false
-    mappings:
-      - type: custom
-
-  requested_slot:
-    type: text
-    influence_conversation: false
-    mappings:
       - type: custom
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -157,26 +119,12 @@ responses:
 # ══════════════════════════════════════════════════════════════════════════
 actions:
   - action_session_start
-  - action_greet_first
-  - validate_travel_info_form
-  - action_handle_name_refusal
-  - action_submit_travel_info_form
+  - action_save_name
+  - action_process_location_input
+  - action_compile_route_forecast
   - action_check_weather
-  - action_compute_forecast
-  - action_commute_forecast
-  - action_out_of_scope
   - action_llm_fallback
-
-# ══════════════════════════════════════════════════════════════════════════
-# FORMS
-# ══════════════════════════════════════════════════════════════════════════
-forms:
-  travel_info_form:
-    required_slots:
-      - user_name
-      - origin_city
-      - destination_city
-      - plan_mentioned
+  - action_restart
 
 # ══════════════════════════════════════════════════════════════════════════
 # SESSION CONFIG

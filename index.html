@@ -9,6 +9,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
+    --chat-width: 1080px;
     --bot-bubble: rgba(255,255,255,0.13);
     --user-bubble: rgba(46,134,193,0.55);
     --text-main: #e8f4fd;
@@ -81,7 +82,7 @@
   .header {
     display: flex; align-items: center; gap: 14px;
     margin-bottom: 20px;
-    width: 100%; max-width: 680px;
+    width: 100%; max-width: var(--chat-width);
     animation: fadeDown 0.8s ease both;
   }
   .logo {
@@ -115,15 +116,11 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
   .chat-window {
-    width: 100%; max-width: 680px; flex: 1;
-    background: rgba(10,22,40,0.55);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 24px;
-    padding: 20px;
+    width: 100%; max-width: var(--chat-width); flex: 1;
+    background: transparent;
+    padding: 20px 0;
     overflow-y: auto;
     display: flex; flex-direction: column; gap: 14px;
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
     scroll-behavior: smooth;
     animation: fadeUp 0.8s ease both 0.2s;
   }
@@ -144,9 +141,9 @@
   .avatar.user-av { background: linear-gradient(135deg, #1abc9c, #16a085); }
 
   .bubble {
-    max-width: 75%; padding: 12px 16px;
+    max-width: 82%; padding: 12px 18px;
     border-radius: 18px; font-size: 0.9rem;
-    line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    line-height: 1.6; word-break: break-word;
   }
   .msg.bot .bubble {
     background: var(--bot-bubble);
@@ -155,10 +152,15 @@
     border-bottom-left-radius: 4px;
     backdrop-filter: blur(10px);
   }
+  .msg.bot .bubble strong { color: #ffffff; font-weight: 600; }
+  .msg.bot .bubble ul { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .msg.bot .bubble li { display: flex; gap: 7px; align-items: flex-start; }
+  .msg.bot .bubble li::before { content: '›'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
   .msg.user .bubble {
     background: var(--user-bubble);
     border: 1px solid rgba(93,173,226,0.3);
     color: #fff; border-bottom-right-radius: 4px;
+    white-space: pre-wrap;
   }
 
   .typing-bubble {
@@ -179,7 +181,7 @@
   @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
 
   .input-area {
-    width: 100%; max-width: 680px;
+    width: 100%; max-width: var(--chat-width);
     margin-top: 14px; display: flex; gap: 10px;
     animation: fadeUp 0.8s ease both 0.4s;
   }
@@ -210,7 +212,7 @@
   .send-btn:active { transform: scale(0.95); }
 
   .suggestions {
-    width: 100%; max-width: 680px;
+    width: 100%; max-width: var(--chat-width);
     display: flex; flex-wrap: wrap; gap: 8px;
     margin-top: 10px;
     animation: fadeUp 0.8s ease both 0.5s;
@@ -227,6 +229,37 @@
     background: rgba(93,173,226,0.2);
     border-color: var(--accent); color: var(--accent-bright);
   }
+
+  /* ── Use My Location button ─────────────────────────────────────────── */
+  .loc-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 10px 18px;
+    background: rgba(46,134,193,0.18);
+    border: 1px solid rgba(93,173,226,0.4);
+    border-radius: 50px; color: var(--accent-bright);
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .loc-btn:hover  { background: rgba(46,134,193,0.32); border-color: var(--accent); transform: translateY(-1px); }
+  .loc-btn:active { transform: scale(0.97); }
+  .loc-btn.loading { opacity: 0.6; pointer-events: none; }
+
+  /* ── Permission-denied toast ─────────────────────────────────────────── */
+  .geo-toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(20,30,50,0.95);
+    border: 1px solid rgba(231,76,60,0.5);
+    border-radius: 14px; padding: 14px 22px;
+    color: #e8f4fd; font-size: 0.85rem; line-height: 1.5;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    max-width: 360px; text-align: center; z-index: 1000;
+    opacity: 0; transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .geo-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
   @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
@@ -256,6 +289,9 @@
   <div class="chat-window" id="chatWindow"></div>
 
   <div class="input-area">
+    <button class="loc-btn" id="locBtn" title="Detect my current city">
+      📍 Use My Location
+    </button>
     <div class="input-wrap">
       <input type="text" id="userInput" placeholder="Say hi, share your name, or ask for a city or route…" autocomplete="off"/>
     </div>
@@ -276,18 +312,69 @@
   </div>
 </div>
 
+<div class="geo-toast" id="geoToast"></div>
+
 <script>
   const RASA_URL = "http://localhost:5005/webhooks/rest/webhook";
   /** Fresh sender each page load so Rasa runs session_start + clean slots */
-  const SENDER_ID = "web-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let SENDER_ID = "web-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
 
   const chatWindow  = document.getElementById("chatWindow");
   const userInput   = document.getElementById("userInput");
   const sendBtn     = document.getElementById("sendBtn");
+  const locBtn      = document.getElementById("locBtn");
   const suggestions = document.getElementById("suggestions");
+  const statusDot   = document.querySelector(".status-dot");
+  const geoToast    = document.getElementById("geoToast");
 
   function scrollToBottom() {
     chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  // ── Markdown renderer ──────────────────────────────────────────────────────
+  function renderMarkdown(raw) {
+    const lines = raw.split("\n");
+    let html = "";
+    let inAutoList = false;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+
+      // Raw HTML lines from trusted bot content — bold-transform and pass through
+      if (/^</.test(trimmed)) {
+        if (inAutoList) { html += "</ul>"; inAutoList = false; }
+        html += bold(trimmed);
+        continue;
+      }
+
+      // Auto-bullet: •, -, * at line start
+      const bullet = trimmed.match(/^[•\-\*]\s+([\s\S]+)/);
+      if (bullet) {
+        if (!inAutoList) { html += "<ul>"; inAutoList = true; }
+        html += `<li>${bold(bullet[1])}</li>`;
+      } else {
+        if (inAutoList) { html += "</ul>"; inAutoList = false; }
+        html += trimmed === "" ? "<br>" : bold(trimmed) + "<br>";
+      }
+    }
+    if (inAutoList) html += "</ul>";
+    return html.replace(/(<br>\s*)+$/, "");
+  }
+
+  function bold(t) {
+    return t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  // ── Status dot helpers ─────────────────────────────────────────────────────
+  function setOnline() {
+    statusDot.style.background = "#2ecc71";
+    statusDot.style.boxShadow  = "0 0 8px rgba(46,204,113,0.8)";
+    statusDot.title = "Online";
+  }
+  function setOffline() {
+    statusDot.style.background = "#e74c3c";
+    statusDot.style.boxShadow  = "0 0 8px rgba(231,76,60,0.8)";
+    statusDot.title = "Offline — start Rasa";
   }
 
   function addMessage(text, sender) {
@@ -300,7 +387,11 @@
 
     const bubble = document.createElement("div");
     bubble.className = "bubble";
-    bubble.textContent = text;
+    if (sender === "bot") {
+      bubble.innerHTML = renderMarkdown(text);
+    } else {
+      bubble.textContent = text;
+    }
 
     msg.appendChild(avatar);
     msg.appendChild(bubble);
@@ -351,10 +442,17 @@
 
       const data = await res.json();
       removeTyping();
+      setOnline();
 
       if (data && data.length > 0) {
         data.forEach(msg => {
-          if (msg.text) addMessage(msg.text, "bot");
+          if (msg.custom && msg.custom.restart) {
+            chatWindow.innerHTML = "";
+            SENDER_ID = "web-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+            setTimeout(initSession, 400);
+          } else if (msg.text) {
+            addMessage(msg.text, "bot");
+          }
         });
       } else {
         addMessage("I didn't get a response. Make sure the Rasa server is running!", "bot");
@@ -362,6 +460,7 @@
 
     } catch (err) {
       removeTyping();
+      setOffline();
       addMessage("⚠️ Can't connect to Rasa. Make sure you've run:\n• rasa run --enable-api --cors \"*\"\n• rasa run actions", "bot");
     }
 
@@ -369,10 +468,102 @@
     userInput.focus();
   }
 
+  // ── Session init: silent "hello" triggers action_session_start only ─────────
+  // data[0] = action_session_start greeting (the one we want to show)
+  // data[1] = greet-rule response (action_save_name re-ask) — intentionally dropped
+  //           to avoid a duplicate "What may I call you?" immediately after the greeting.
+  async function initSession() {
+    showTyping();
+    try {
+      const res = await fetch(RASA_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: SENDER_ID, message: "hello" })
+      });
+      const data = await res.json();
+      removeTyping();
+      setOnline();
+      // Only render the first message — that is action_session_start's greeting.
+      if (data && data.length > 0 && data[0].text) {
+        addMessage(data[0].text, "bot");
+      }
+    } catch (_) {
+      removeTyping();
+      setOffline();
+      addMessage("⚠️ SkyAssist server is offline. Start Rasa and the action server, then refresh.", "bot");
+    }
+  }
+
   function sendChip(el) {
     const text = el.textContent.replace(/^[\p{Emoji}\s]+/u, "").trim();
     sendMessage(text);
   }
+
+  // ── Geolocation: "Use My Location" ───────────────────────────────────────
+  function showGeoToast(msg) {
+    geoToast.textContent = msg;
+    geoToast.classList.add("show");
+    setTimeout(() => geoToast.classList.remove("show"), 4500);
+  }
+
+  async function sendGpsPayload(lat, lon) {
+    const payload = `/inform{"latitude": ${lat}, "longitude": ${lon}}`;
+    locBtn.classList.remove("loading");
+    locBtn.textContent = "📍 Use My Location";
+
+    showTyping();
+    try {
+      const res = await fetch(RASA_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: SENDER_ID, message: payload })
+      });
+      const data = await res.json();
+      removeTyping();
+      setOnline();
+      if (data && data.length > 0) {
+        data.forEach(msg => {
+          if (msg.custom && msg.custom.restart) {
+            chatWindow.innerHTML = "";
+            SENDER_ID = "web-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+            setTimeout(initSession, 400);
+          } else if (msg.text) {
+            addMessage(msg.text, "bot");
+          }
+        });
+      }
+    } catch (_) {
+      removeTyping();
+      setOffline();
+      showGeoToast("⚠️ Couldn't reach SkyAssist server. Make sure Rasa is running.");
+    }
+  }
+
+  locBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showGeoToast("❌ Your browser doesn't support geolocation. Please type your city name instead.");
+      return;
+    }
+    locBtn.classList.add("loading");
+    locBtn.textContent = "📍 Detecting…";
+    navigator.geolocation.getCurrentPosition(
+      pos => sendGpsPayload(
+        pos.coords.latitude.toFixed(5),
+        pos.coords.longitude.toFixed(5)
+      ),
+      err => {
+        locBtn.classList.remove("loading");
+        locBtn.textContent = "📍 Use My Location";
+        const msgs = {
+          1: "🔒 Location access was denied. Please allow location permissions in your browser settings, or type your city name manually.",
+          2: "📡 Your position couldn't be determined. Please try again or type your city name.",
+          3: "⏱️ Location request timed out. Please try again or type your city name.",
+        };
+        showGeoToast(msgs[err.code] || "⚠️ Location unavailable. Please type your city name.");
+      },
+      { timeout: 10000, maximumAge: 60000 }
+    );
+  });
 
   sendBtn.addEventListener("click", () => sendMessage(userInput.value));
   userInput.addEventListener("keydown", e => {
@@ -380,6 +571,7 @@
   });
 
   userInput.focus();
+  initSession(); // DOM is already ready — script runs at end of <body>
 </script>
 </body>
 </html>

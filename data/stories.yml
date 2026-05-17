@@ -1,19 +1,13 @@
 version: "3.1"
 
 stories:
-# ══════════════════════════════════════════════════════════════════════════
-# CLEAN FORM SUBMISSION FLOW
-# ══════════════════════════════════════════════════════════════════════════
-- story: Complete travel form execution
-  steps:
-    - active_loop: travel_info_form
-    - active_loop: null
-    - action: action_submit_travel_info_form
+# FollowupAction("action_compile_route_forecast") is dispatched at runtime
+# by ActionProcessLocationInput — no story entry needed for that transition.
 
 # ══════════════════════════════════════════════════════════════════════════
 # DIRECT QUERIES
 # ══════════════════════════════════════════════════════════════════════════
-- story: User provides route directly
+- story: User provides full route
   steps:
     - intent: inform_route
     - action: action_check_weather
@@ -26,4 +20,4 @@ stories:
 - story: User asks for forecast
   steps:
     - intent: ask_forecast
-    - action: action_compute_forecast
+    - action: action_check_weather

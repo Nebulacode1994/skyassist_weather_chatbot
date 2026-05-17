@@ -2,18 +2,40 @@ version: "3.1"
 
 rules:
 # ══════════════════════════════════════════════════════════════════════════
-# GREETING & FORM INITIALIZATION (Rule takes total control)
+# CORE LOCATION INPUT FLOW
 # ══════════════════════════════════════════════════════════════════════════
-- rule: Respond to greeting and start form
+- rule: Handle city inform (single city input)
+  steps:
+    - intent: inform
+    - action: action_process_location_input
+
+- rule: Respond to greeting
   steps:
     - intent: greet
-    - action: utter_greet_back
-    - action: travel_info_form
-    - active_loop: travel_info_form
+    - action: action_save_name
+
+- rule: Capture user name
+  steps:
+    - intent: inform_name
+    - action: action_save_name
 
 # ══════════════════════════════════════════════════════════════════════════
-# NAME HANDLING WITHIN ACTIVE FORM
+# WEATHER / ROUTE QUERIES
 # ══════════════════════════════════════════════════════════════════════════
+- rule: Handle full route query
+  steps:
+    - intent: inform_route
+    - action: action_check_weather
+
+- rule: Handle current weather query
+  steps:
+    - intent: ask_weather
+    - action: action_check_weather
+
+- rule: Handle forecast query
+  steps:
+    - intent: ask_forecast
+    - action: action_check_weather
 
 # ══════════════════════════════════════════════════════════════════════════
 # UTILITY RESPONSES & FALLBACKS
@@ -42,3 +64,8 @@ rules:
   steps:
     - intent: nlu_fallback
     - action: action_llm_fallback
+
+- rule: Handle restart request
+  steps:
+    - intent: restart
+    - action: action_restart
