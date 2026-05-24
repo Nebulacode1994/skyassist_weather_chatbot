@@ -19,6 +19,8 @@ intents:
   - out_of_scope
   - nlu_fallback
   - restart
+  - ask_umbrella_recommendation
+  - ask_aviation_brief
 
 # ══════════════════════════════════════════════════════════════════════════
 # ENTITIES - WITH ROLES
@@ -27,6 +29,10 @@ entities:
   - city
   - latitude
   - longitude
+  - location
+  - GPE
+  - LOC
+  - PERSON
 
 roles:
   city:
@@ -49,6 +55,30 @@ slots:
     mappings:
       - type: from_entity
         entity: city
+
+  location:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  user_domain:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  aviation_location:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: city
+      - type: from_entity
+        entity: GPE
+      - type: from_entity
+        entity: LOC
+      - type: custom
 
   origin_city:
     type: text
@@ -125,6 +155,9 @@ actions:
   - action_check_weather
   - action_llm_fallback
   - action_restart
+  - action_calculate_umbrella_recommendation
+  - action_hard_reset_to_aviation
+  - action_get_aviation_brief
 
 # ══════════════════════════════════════════════════════════════════════════
 # SESSION CONFIG

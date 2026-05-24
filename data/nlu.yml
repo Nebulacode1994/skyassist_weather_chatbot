@@ -140,6 +140,102 @@ nlu:
     - Anna
     - Thomas
     - Julia
+    - Tahir
+    - tahir
+    - my name is Tahir
+    - I'm Tahir
+    - call me Tahir
+    - it's Tahir
+    - Yusuf
+    - yusuf
+    - Khalid
+    - khalid
+    - Tariq
+    - tariq
+    - Hassan
+    - hassan
+    - Ibrahim
+    - ibrahim
+    - Mustafa
+    - mustafa
+    - Yasser
+    - yasser
+    - Bilal
+    - bilal
+    - Nadia
+    - nadia
+    - Layla
+    - layla
+    - Amina
+    - amina
+    - Sara
+    - sara
+    - Zara
+    - zara
+    - Amir
+    - amir
+    - Karim
+    - karim
+    - Yasmine
+    - yasmine
+    - Hamza
+    - hamza
+    - Zaid
+    - zaid
+    - Rayan
+    - rayan
+    - my name is Khalid
+    - I'm Hassan
+    - call me Ibrahim
+    - it's Mustafa
+    - I go by Tariq
+    - people call me Yusuf
+    - you can call me Bilal
+    - my name is Nadia
+    - I'm Layla
+    - just call me Rayan
+    - Luca
+    - luca
+    - Mia
+    - mia
+    - Noah
+    - noah
+    - Emma
+    - emma
+    - Leon
+    - leon
+    - Lea
+    - lea
+    - Ben
+    - ben
+    - Clara
+    - clara
+    - Felix
+    - felix
+    - Nina
+    - nina
+    - Luis
+    - luis
+    - Marta
+    - marta
+    - my name is Luca
+    - I'm Noah
+    - call me Ben
+    - it's Felix
+    - Rahul
+    - rahul
+    - Priya
+    - priya
+    - Arjun
+    - arjun
+    - Mei
+    - mei
+    - Jin
+    - jin
+    - Sven
+    - sven
+    - Ingrid
+    - ingrid
 
 # ══════════════════════════════════════════════════════════════════════════
 # AFFIRMATIONS - CONSOLIDATED (merged affirm + confirm_weather_check)
@@ -611,6 +707,68 @@ nlu:
     - chicken nuggets
     - random text input
     - totally unrelated phrase
+# ══════════════════════════════════════════════════════════════════════════
+# UMBRELLA RECOMMENDATION
+# ══════════════════════════════════════════════════════════════════════════
+- intent: ask_umbrella_recommendation
+  examples: |
+    - Do I need an umbrella?
+    - Should I bring an umbrella today?
+    - Will it rain today?
+    - Is it going to rain?
+    - Do I need an umbrella in [Mitte](city)?
+    - Should I carry an umbrella in [Neukölln](city)?
+    - Will it rain in [Spandau](city)?
+    - Do I need an umbrella if I head out in [Gesundbrunnen](city)?
+    - Is it raining in [Kreuzberg](city)?
+    - Should I bring a raincoat to [Prenzlauer Berg](city)?
+    - Will there be rain in [Berlin](city) today?
+    - Is rain expected in [Munich](city)?
+    - Do I need an umbrella in [Hamburg](city)?
+    - Will it rain in [Frankfurt](city) today?
+    - Umbrella check for [Charlottenburg](city)
+    - Rain forecast for [Schöneberg](city)?
+    - Any chance of rain in [Pankow](city)?
+    - Is it safe to go out without an umbrella in [Moabit](city)?
+    - Will it drizzle in [Wedding](city)?
+    - Rain in [Friedrichshain](city) today?
+    - Do I need protection from rain in [Cologne](city)?
+    - Should I pack a raincoat for [Stuttgart](city)?
+    - Will it be dry in [Dresden](city)?
+    - Chance of rain in [Leipzig](city)?
+    - Any rain expected in [Hannover](city)?
+
+# ══════════════════════════════════════════════════════════════════════════
+# AVIATION BRIEF
+# ══════════════════════════════════════════════════════════════════════════
+- intent: ask_aviation_brief
+  examples: |
+    - give me the aviation brief for [Frankfurt](city)
+    - flight safety brief for [Berlin](city)
+    - aviation weather for [Munich](city)
+    - what are the flight conditions at [Hamburg](city)
+    - VMC status for [Schönefeld](city)
+    - IMC or VMC at [Düsseldorf](city)?
+    - is it safe to fly into [Stuttgart](city)?
+    - aviation safety check for [Cologne](city)
+    - flight conditions in [Nuremberg](city)
+    - give me a pilot brief for [Leipzig](city)
+    - barometric pressure at [Hannover](city)
+    - current pressure and visibility in [Bremen](city)
+    - flight weather brief [Frankfurt](city)
+    - flight ops conditions [Munich](city)
+    - can I fly VFR into [Schönefeld](city)?
+    - VFR or IFR today at [Berlin](city)?
+    - aviation brief for BER
+    - flight safety status [Hamburg](city)
+    - preflight check [Stuttgart](city)
+    - give me the aviation conditions for [Cologne](city)
+    - what is the visibility at [Frankfurt](city)?
+    - pilot weather check [Dresden](city)
+    - aviation weather at [Erfurt](city)
+    - flight brief [Rostock](city)
+    - safety brief for [Dortmund](city)
+
 # ══════════════════════════════════════════════════════════════════════════
 # RESTART
 # ══════════════════════════════════════════════════════════════════════════

@@ -71,12 +71,44 @@ GERMAN_CITY_VARIANTS = {
 }
 
 BERLIN_DISTRICT_VARIANTS = {
+    # Neukölln
     "neukoln": "Neukölln", "neukölln": "Neukölln", "neukoeln": "Neukölln",
+    "neukolln": "Neukölln", "neukolen": "Neukölln",
+    # Schöneberg
     "schoneberg": "Schöneberg", "schöneberg": "Schöneberg", "schoenberg": "Schöneberg",
-    "kreuzberg": "Kreuzberg", "kreutzberg": "Kreuzberg", "mitte": "Mitte",
-    "charlottenburg": "Charlottenburg", "prenzlauer berg": "Prenzlauer Berg",
-    "prenzlauerberg": "Prenzlauer Berg", "friedrichshain": "Friedrichshain",
-    "wedding": "Wedding", "moabit": "Moabit", "spandau": "Spandau", "pankow": "Pankow",
+    # Kreuzberg
+    "kreuzberg": "Kreuzberg", "kreutzberg": "Kreuzberg", "kreusberg": "Kreuzberg",
+    # Central / historic
+    "mitte": "Mitte", "tiergarten": "Tiergarten",
+    # West
+    "charlottenburg": "Charlottenburg", "charlottenbug": "Charlottenburg",
+    "wilmersdorf": "Wilmersdorf", "wilmsdorf": "Wilmersdorf",
+    "grunewald": "Grunewald", "wannsee": "Wannsee",
+    "steglitz": "Steglitz", "zehlendorf": "Zehlendorf",
+    "nikolassee": "Nikolassee", "dahlem": "Dahlem", "lichterfelde": "Lichterfelde",
+    "lankwitz": "Lankwitz", "mariendorf": "Mariendorf", "tempelhof": "Tempelhof",
+    # Prenzlauer Berg / East
+    "prenzlauer berg": "Prenzlauer Berg", "prenzlauerberg": "Prenzlauer Berg",
+    "prenzlauer": "Prenzlauer Berg",
+    "friedrichshain": "Friedrichshain", "friedricshain": "Friedrichshain",
+    "lichtenberg": "Lichtenberg", "lichtenburg": "Lichtenberg",
+    "marzahn": "Marzahn", "hellersdorf": "Hellersdorf",
+    "treptow": "Treptow", "adlershof": "Adlershof",
+    "köpenick": "Köpenick", "kopenick": "Köpenick", "köpenik": "Köpenick",
+    "kopnick": "Köpenick", "cöpenick": "Köpenick",
+    "weissensee": "Weißensee", "weißensee": "Weißensee", "weisensee": "Weißensee",
+    "hohenschönhausen": "Hohenschönhausen", "hohenschonhausen": "Hohenschönhausen",
+    # Wedding / Gesundbrunnen / Reinickendorf
+    "wedding": "Wedding", "moabit": "Moabit",
+    "gesundbrunnen": "Gesundbrunnen", "gesundbrunner": "Gesundbrunnen",
+    "gesundbrunnnen": "Gesundbrunnen", "gesundbrunen": "Gesundbrunnen",
+    "reinickendorf": "Reinickendorf", "reinikendorf": "Reinickendorf",
+    "tegel": "Tegel",
+    # Pankow / Spandau
+    "pankow": "Pankow", "spandau": "Spandau",
+    # Misc
+    "schönefeld": "Schönefeld", "schonefeld": "Schönefeld",
+    "schmargendorf": "Schmargendorf",
 }
 
 # ══════════════════════════════════════════════════════════════
@@ -127,19 +159,48 @@ def resolve_city_for_api(city: str) -> Tuple[str, str]:
         target = BERLIN_DISTRICT_VARIANTS[city_lower]
         return f"{target},Berlin", target
         
-    # 3. Simple Close Matching for basic typos
+    # 3. Fuzzy matching across all German cities, states, and Berlin districts
+    _fuzzy_pool: Dict[str, Tuple[str, str]] = {}
+    for k, v in GERMAN_CITY_VARIANTS.items():
+        _fuzzy_pool[k] = ("city", v)
+    for k, v in GERMANY_STATE_MAP.items():
+        _fuzzy_pool[k] = ("state", v)
+    for k, v in BERLIN_DISTRICT_VARIANTS.items():
+        _fuzzy_pool[k] = ("district", v)
+
     try:
-        from difflib import get_close_matches
-        all_keys = list(GERMAN_CITY_VARIANTS.keys()) + list(GERMANY_STATE_MAP.keys())
-        matches = get_close_matches(city_lower, all_keys, n=1, cutoff=0.80)
-        if matches:
-            matched_key = matches[0]
-            if matched_key in GERMAN_CITY_VARIANTS:
-                t = GERMAN_CITY_VARIANTS[matched_key]
-                return t, t
-            if matched_key in GERMANY_STATE_MAP:
-                t = GERMANY_STATE_MAP[matched_key]
-                return t, t.title()
+        from rapidfuzz import process as rf_process, fuzz as rf_fuzz
+        hit = rf_process.extractOne(
+            city_lower,
+            list(_fuzzy_pool.keys()),
+            scorer=rf_fuzz.WRatio,
+            score_cutoff=72,
+        )
+        if hit:
+            matched_key = hit[0]
+            loc_type, canonical = _fuzzy_pool[matched_key]
+            if loc_type == "district":
+                return f"{canonical},Berlin", canonical
+            elif loc_type == "state":
+                return canonical, canonical.title()
+            else:
+                return canonical, canonical
+    except ImportError:
+        # difflib fallback (covers all three dicts now)
+        try:
+            from difflib import get_close_matches
+            matches = get_close_matches(city_lower, list(_fuzzy_pool.keys()), n=1, cutoff=0.72)
+            if matches:
+                matched_key = matches[0]
+                loc_type, canonical = _fuzzy_pool[matched_key]
+                if loc_type == "district":
+                    return f"{canonical},Berlin", canonical
+                elif loc_type == "state":
+                    return canonical, canonical.title()
+                else:
+                    return canonical, canonical
+        except Exception:
+            pass
     except Exception:
         pass
 
@@ -248,8 +309,8 @@ def get_open_meteo_weather(lat: float, lon: float) -> Optional[Dict]:
             params={
                 "latitude":  lat,
                 "longitude": lon,
-                "current":   "temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m",
-                "hourly":    "temperature_2m,weather_code,wind_speed_10m",
+                "current":   "temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m,surface_pressure",
+                "hourly":    "temperature_2m,weather_code,wind_speed_10m,precipitation_probability",
                 "forecast_days": 1,
                 "timezone":  "auto",
                 "wind_speed_unit": "kmh",
@@ -562,6 +623,59 @@ def commuter_route_brief(
 
 
 # ══════════════════════════════════════════════════════════════
+# AVIATION BRIEF — VMC/IMC CLASSIFIER
+# ══════════════════════════════════════════════════════════════
+
+def determine_vmc_imc(
+    code: Optional[int],
+    wind_kmh: Optional[float],
+    pressure: Optional[float],
+) -> Dict:
+    """Returns VMC/IMC status, visibility estimate, and pressure assessment."""
+    result: Dict[str, Any] = {
+        "status": "VMC",
+        "icon": "🟢",
+        "visibility": ">10 km",
+        "pressure_label": "Normal",
+        "pressure_icon": "🔵",
+        "notes": [],
+    }
+    if code is not None:
+        if code in {0, 1, 2, 3}:
+            result.update({"visibility": ">10 km", "status": "VMC", "icon": "🟢"})
+        elif code in {45, 48}:
+            result.update({"visibility": "<1 km", "status": "IMC", "icon": "🔴"})
+            result["notes"].append("Dense fog — **IFR** operations mandatory")
+        elif code in {51, 53, 55, 61, 63, 65}:
+            result.update({"visibility": "3-8 km", "status": "IMC", "icon": "🟡"})
+            result["notes"].append("Active precipitation — reduced forward visibility")
+        elif code in {71, 73, 75, 77}:
+            result.update({"visibility": "2-5 km", "status": "IMC", "icon": "🔴"})
+            result["notes"].append("Snow — **icing** risk on control surfaces and reduced visibility")
+        elif code in {80, 81, 82, 85, 86}:
+            result.update({"visibility": "3-8 km", "status": "IMC", "icon": "🟡"})
+            result["notes"].append("Rain showers — variable visibility, monitor **PIREP** updates")
+        elif code in {95, 96, 99}:
+            result.update({"visibility": "<3 km", "status": "IMC", "icon": "🔴"})
+            result["notes"].append("🚨 **Thunderstorm** activity — all **VFR** operations suspended")
+
+    if wind_kmh is not None and wind_kmh > 30:
+        result["notes"].append(
+            f"High surface winds (**{round(wind_kmh)} km/h**) — **crosswind** component check required against **POH**"
+        )
+
+    if pressure is not None:
+        if pressure < 990:
+            result.update({"pressure_label": "Very Low — Active Storm System", "pressure_icon": "🔴"})
+        elif pressure < 1000:
+            result.update({"pressure_label": "Low — Approaching Frontal System", "pressure_icon": "🟡"})
+        elif pressure > 1025:
+            result.update({"pressure_label": "High — Stable Anticyclone", "pressure_icon": "🟢"})
+
+    return result
+
+
+# ══════════════════════════════════════════════════════════════
 # RASA CUSTOM ACTIONS — CORE ROUTINES
 # ══════════════════════════════════════════════════════════════
 
@@ -652,10 +766,19 @@ class ActionProcessLocationInput(Action):
 
         def validate_german_city(raw: str):
             """Geocode raw input and return geo dict if it's in Germany, else None."""
-            api_city, _ = resolve_city_for_api(raw)
-            geo = geocode_city(api_city) or geocode_city(raw)
+            api_city, display = resolve_city_for_api(raw)
+            # Try progressively: api form → display name → raw input
+            geo = geocode_city(api_city) or geocode_city(display) or geocode_city(raw)
             if geo and geo.get("country_code", "").upper() == "DE":
                 return geo
+            # Known Berlin district whose geocoding failed → fall back to Berlin
+            raw_lower = raw.lower().strip()
+            if raw_lower in BERLIN_DISTRICT_VARIANTS or display in BERLIN_DISTRICT_VARIANTS.values():
+                berlin_geo = geocode_city("Berlin")
+                if berlin_geo:
+                    berlin_geo = dict(berlin_geo)
+                    berlin_geo["name"] = display  # keep the district as the display name
+                    return berlin_geo
             return None
 
         # ── GPS branch: latitude + longitude entities from "Use My Location" ──
@@ -881,3 +1004,277 @@ class ActionRestart(Action):
     async def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         dispatcher.utter_message(json_message={"restart": True})
         return [AllSlotsReset()]
+
+
+class ActionCalculateUmbrellaRecommendation(Action):
+    """One-shot umbrella check for a city or district — interrupts any in-progress route flow."""
+
+    # WMO codes that mean rain/drizzle/storm is already happening or imminent
+    _RAIN_WMO = {
+        51, 53, 55,           # drizzle
+        61, 63, 65,           # rain
+        80, 81, 82,           # rain showers
+        95, 96, 99,           # thunderstorm
+    }
+    _RAIN_PROB_THRESHOLD = 40   # % — anything above this triggers "bring umbrella"
+
+    def name(self) -> Text:
+        return "action_calculate_umbrella_recommendation"
+
+    async def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+
+        # ── 1. Extract location ───────────────────────────────────────────────
+        entities = tracker.latest_message.get("entities", [])
+        raw_location = next(
+            (e["value"] for e in entities
+             if e.get("entity") in ("location", "city", "GPE", "LOC")),
+            None,
+        ) or tracker.get_slot("city") or tracker.get_slot("origin_city")
+
+        if not raw_location:
+            dispatcher.utter_message(
+                text="🌂 Which city or neighborhood would you like an umbrella check for?"
+            )
+            return []
+
+        # ── 2. Geocode & Germany check ────────────────────────────────────────
+        api_city, _ = resolve_city_for_api(raw_location)
+        geo = geocode_city(api_city) or geocode_city(raw_location)
+
+        _DE_REJECT = (
+            "✈️ SkyAssist currently specializes exclusively in travel intelligence within Germany. "
+            "Please provide a German city or state to continue!"
+        )
+
+        if not geo:
+            dispatcher.utter_message(
+                text=f"I couldn't locate **{raw_location}**. Please check the spelling and try again."
+            )
+            return [SlotSet("origin_city", None), SlotSet("destination_city", None)]
+
+        if geo.get("country_code", "").upper() != "DE":
+            dispatcher.utter_message(text=_DE_REJECT)
+            return [SlotSet("origin_city", None), SlotSet("destination_city", None)]
+
+        display = geo["name"]
+
+        # ── 3. Fetch weather ──────────────────────────────────────────────────
+        data = get_open_meteo_weather(geo["lat"], geo["lon"])
+        if not data:
+            dispatcher.utter_message(
+                text=f"⚠️ Couldn't fetch live weather for **{display}**. Please try again shortly."
+            )
+            return [SlotSet("origin_city", None), SlotSet("destination_city", None)]
+
+        # ── 4. Rain probability — max over current hour + next 5 hours ───────
+        current      = data.get("current", {})
+        current_code = current.get("weather_code")
+        hourly       = data.get("hourly", {})
+        h_pop        = hourly.get("precipitation_probability", [])
+        now_h        = datetime.now().hour
+
+        max_prob = 0
+        for offset in range(6):
+            idx = min(now_h + offset, len(h_pop) - 1)
+            if 0 <= idx < len(h_pop) and h_pop[idx] is not None:
+                max_prob = max(max_prob, int(h_pop[idx]))
+
+        # ── 5. Decision logic ─────────────────────────────────────────────────
+        wmo_rain_now = current_code in self._RAIN_WMO
+        needs_umbrella = wmo_rain_now or max_prob > self._RAIN_PROB_THRESHOLD
+
+        current_desc, current_emoji = (
+            wmo_description(current_code) if current_code is not None
+            else ("No data", "🌡️")
+        )
+
+        if needs_umbrella:
+            prob_label = f"**{max_prob}%**" if max_prob else "active rain detected"
+            out = (
+                "☔ **Yes, bring an umbrella!**\n"
+                "<ul>"
+                f"<li>📍 **Location:** **{display}**</li>"
+                f"<li>🌧️ **Rain Probability:** Up to {prob_label} in the next 6 hours</li>"
+                f"<li>{current_emoji} **Current Conditions:** **{current_desc}**</li>"
+                "<li>💡 **Tip:** A compact fold-up umbrella or waterproof jacket is recommended</li>"
+                "</ul>"
+            )
+        else:
+            out = (
+                "☀️ **No umbrella needed!**\n"
+                "<ul>"
+                f"<li>📍 **Location:** **{display}**</li>"
+                f"<li>✅ **Rain Probability:** Only **{max_prob}%** — well below the threshold</li>"
+                f"<li>{current_emoji} **Current Conditions:** **{current_desc}**</li>"
+                "<li>👟 **Tip:** Skies look clear — travel light!</li>"
+                "</ul>"
+            )
+
+        dispatcher.utter_message(text=out)
+
+        # Reset any in-progress origin→destination flow so the bot doesn't
+        # continue asking for a destination after this one-shot query resolves.
+        return [
+            SlotSet("location", display),
+            SlotSet("origin_city", None),
+            SlotSet("destination_city", None),
+        ]
+
+
+class ActionHardResetToAviation(Action):
+    """
+    Purges all active commuter slot state and captures the aviation location entity
+    into a dedicated slot so ActionGetAviationBrief can read it without prompting.
+    Runs as step 1 of the aviation brief rule before ActionGetAviationBrief fires.
+    """
+
+    def name(self) -> Text:
+        return "action_hard_reset_to_aviation"
+
+    async def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+        entities = tracker.latest_message.get("entities", [])
+
+        # Pull city/place from any recognised entity type — SpaCy GPE/LOC or NLU city label
+        location = next(
+            (e["value"] for e in entities
+             if e.get("entity") in ("city", "GPE", "LOC", "location")),
+            None,
+        )
+
+        # Secondary fallback: if from_entity mapping already hydrated the aviation_location
+        # slot (e.g. via NLU city label auto-fill) use that value
+        if not location:
+            location = tracker.get_slot("aviation_location") or tracker.get_slot("city")
+
+        events: List[Dict[Text, Any]] = [
+            SlotSet("user_domain", "aviation"),
+            SlotSet("origin_city", None),
+            SlotSet("destination_city", None),
+        ]
+        if location:
+            events.append(SlotSet("aviation_location", location))
+
+        return events
+
+
+class ActionGetAviationBrief(Action):
+    """Delivers a real-time aviation safety brief (VMC/IMC, pressure, wind) for a German hub."""
+
+    def name(self) -> Text:
+        return "action_get_aviation_brief"
+
+    async def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+
+        # ── 1. Resolve location — slot set by ActionHardResetToAviation takes priority,
+        #       then fall back to entity extraction from the same user message
+        entities = tracker.latest_message.get("entities", [])
+        raw_location = tracker.get_slot("aviation_location") or next(
+            (e["value"] for e in entities
+             if e.get("entity") in ("city", "GPE", "LOC", "location")),
+            None,
+        )
+
+        if not raw_location:
+            dispatcher.utter_message(
+                text=(
+                    "✈️ Which airport or city would you like the aviation brief for?\n"
+                    "(e.g., 'BER Schönefeld', 'Frankfurt', 'Munich')"
+                )
+            )
+            return [
+                SlotSet("aviation_location", None),
+                SlotSet("origin_city", None),
+                SlotSet("destination_city", None),
+            ]
+
+        # ── 2. Geocode — direct lookup, bypasses commuter district arrays ───────
+        api_city, _ = resolve_city_for_api(raw_location)
+        geo = geocode_city(api_city) or geocode_city(raw_location)
+
+        _DE_REJECT = (
+            "✈️ SkyAssist currently specializes exclusively in travel intelligence within Germany. "
+            "Please provide a German airport or city to continue!"
+        )
+
+        _CLEAR = [SlotSet("aviation_location", None), SlotSet("origin_city", None), SlotSet("destination_city", None)]
+
+        if not geo:
+            dispatcher.utter_message(
+                text=f"I couldn't locate **{raw_location}**. Please verify the city or airport name."
+            )
+            return _CLEAR
+
+        if geo.get("country_code", "").upper() != "DE":
+            dispatcher.utter_message(text=_DE_REJECT)
+            return _CLEAR
+
+        display = geo["name"]
+
+        # ── 3. Fetch weather (includes surface_pressure) ──────────────────────
+        data = get_open_meteo_weather(geo["lat"], geo["lon"])
+        if not data:
+            dispatcher.utter_message(
+                text=f"⚠️ Couldn't fetch live weather data for **{display}**. Please try again shortly."
+            )
+            return _CLEAR
+
+        current = data.get("current", {})
+        wx = extract_weather(data)
+        pressure = current.get("surface_pressure")
+        wind_val = _parse_wind_kmh(wx.get("wind", ""))
+        vmc = determine_vmc_imc(wx["code"], wind_val, pressure)
+
+        pressure_str = f"{round(pressure)} hPa" if pressure is not None else "N/A"
+
+        # ── 4. Build brief header ─────────────────────────────────────────────
+        if vmc["icon"] == "🟢":
+            brief_header = f"🟢 **AVIATION BRIEF — VMC CONFIRMED** | {display}"
+        elif vmc["icon"] == "🔴":
+            brief_header = f"🔴 **AVIATION BRIEF — IMC / IFR CONDITIONS** | {display}"
+        else:
+            brief_header = f"🟡 **AVIATION BRIEF — MARGINAL VMC** | {display}"
+
+        # ── 5. Build advisories list ──────────────────────────────────────────
+        notes_html = "".join(f"<li>⚡ {n}</li>" for n in vmc["notes"])
+        if not notes_html:
+            notes_html = "<li>✅ No significant weather advisories active at this time</li>"
+
+        out = (
+            f"{brief_header}\n"
+            "<ul>"
+            f"<li>🌡️ **Temp:** **{wx['temp']}** (feels like **{wx['feels_like']}**)</li>"
+            f"<li>💨 **Surface Winds:** **{wx['wind']}**  💧 **Rel. Humidity:** **{wx['humidity']}**</li>"
+            f"<li>{wx['emoji']} **Observed Conditions:** **{wx['desc']}**</li>"
+            f"<li>{vmc['icon']} **VMC/IMC Status:** **{vmc['status']}** — Visibility est. **{vmc['visibility']}**</li>"
+            f"<li>{vmc['pressure_icon']} **Barometric Pressure:** **{pressure_str}** — {vmc['pressure_label']}</li>"
+            "</ul>\n"
+            "<hr>\n"
+            "📋 **OPERATIONAL ADVISORIES:**\n"
+            f"<ul>{notes_html}"
+            "<li>📡 Verify live **ATIS**/**D-ATIS** and **METAR**/**TAF** via **DWD** or **AIS Germany** before departure</li>"
+            "<li>📋 Cross-check active **NOTAMs** for runway restrictions and **TFR** zones</li>"
+            "</ul>\n"
+        )
+
+        dispatcher.utter_message(text=out)
+        return [
+            SlotSet("user_domain", "aviation"),
+            SlotSet("aviation_location", None),
+            SlotSet("origin_city", None),
+            SlotSet("destination_city", None),
+        ]

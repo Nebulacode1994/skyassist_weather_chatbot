@@ -69,3 +69,14 @@ rules:
   steps:
     - intent: restart
     - action: action_restart
+
+- rule: Handle umbrella recommendation query
+  steps:
+    - intent: ask_umbrella_recommendation
+    - action: action_calculate_umbrella_recommendation
+
+- rule: Handle aviation brief query
+  steps:
+    - intent: ask_aviation_brief
+    - action: action_hard_reset_to_aviation
+    - action: action_get_aviation_brief
